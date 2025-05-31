@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Markdown Render Example</title>
+  <style>
+    body {
+      background-color: #1e1e2f;
+      color: #e0e0e0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 40px;
+      background-color: #2a2a3d;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    h1, h2, h3 {
+      color: #ffffff;
+    }
+
+    pre {
+      background-color: #333;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+
+    code {
+      color: #f8c555;
+      font-family: Consolas, monospace;
+    }
+
+    a {
+      color: #70c0ff;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    blockquote {
+      border-left: 4px solid #70c0ff;
+      padding-left: 16px;
+      color: #cccccc;
+      margin: 1em 0;
+    }
+
+    ul {
+      padding-left: 1.2em;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #444;
+      margin: 2em 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {{.}}
+    <!-- <h1>Hello Markdown</h1>
+    <p>This is an example of a markdown file that has been rendered into HTML.</p>
+
+    <h2>Features</h2>
+    <ul>
+      <li>Dark theme</li>
+      <li>Clean typography</li>
+      <li>Responsive layout</li>
+    </ul>
+
+    <blockquote>
+      "Markdown is a lightweight markup language with plain text formatting syntax."
+    </blockquote>
+
+    <pre><code>func main() {
+  fmt.Println("Hello, Markdown!")
+}</code></pre>
+
+    <hr/>
+
+    <p>For more details, visit <a href="https://commonmark.org">CommonMark</a>.</p> -->
+  </div>
+</body>
+</html>
