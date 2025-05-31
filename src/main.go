@@ -1,20 +1,23 @@
 package main
 
 import (
-	"fmt"
-	"os"
+	"pikachin/markdown/controller"
+	"pikachin/markdown/route"
 	"pikachin/markdown/service"
 )
 
 func main() {
 	md_service := service.NewMarkdownService()
-	input, err := os.ReadFile("Test.md")
-	if err != nil {
-		panic(err)
-	}
+	md_controller := controller.NewMarkdownController(md_service)
+	route.NewRouter(md_controller).Run(":80")
 
-	html, err := md_service.Render(input)
-	fmt.Println(html)
+	// input, err := os.ReadFile("Test.md")
+	// if err != nil {
+	// 	panic(err)
+	// }
+
+	// html, err := md_service.Render(input)
+	// fmt.Println(html)
 
 	// reader := text.NewReader(input)
 	// doc := md.Parser().Parse(reader)
