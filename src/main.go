@@ -8,7 +8,8 @@ import (
 
 func main() {
 	md_service := service.NewMarkdownService()
-	md_controller := controller.NewMarkdownController(md_service)
+	html_service := service.NewHTMLService()
+	md_controller := controller.NewMarkdownController(md_service, html_service)
 	route.NewRouter(md_controller).Run(":80")
 
 	// input, err := os.ReadFile("Test.md")

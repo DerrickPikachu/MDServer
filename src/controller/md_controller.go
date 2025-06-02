@@ -1,8 +1,6 @@
 package controller
 
 import (
-	"bytes"
-	"html/template"
 	"net/http"
 	"os"
 	"pikachin/markdown/service"
@@ -15,12 +13,17 @@ type MarkdownControllerInterface interface {
 }
 
 type MarkdownController struct {
-	MdService service.MarkdownServiceInterface
+	MdService   service.MarkdownServiceInterface
+	HTMLService service.HTMLServiceInterface
 }
 
-func NewMarkdownController(md_service service.MarkdownServiceInterface) *MarkdownController {
+func NewMarkdownController(
+	md_service service.MarkdownServiceInterface,
+	html_service service.HTMLServiceInterface,
+) *MarkdownController {
 	return &MarkdownController{
-		MdService: md_service,
+		MdService:   md_service,
+		HTMLService: html_service,
 	}
 }
 
@@ -31,16 +34,9 @@ func (controller *MarkdownController) RenderMdToHTML(c *gin.Context) {
 		return
 	}
 
-	html, err := controller.MdService.Render(file)
-
-	page, err := template.ParseFiles("html_template/page.html")
-	if err != nil {
-		c.String(http.StatusInternalServerError, "Error parsing html template")
-		return
-	}
-	var out bytes.Buffer
-	page.Execute(&out, template.HTML(html))
+	md_html, err := controller.MdService.Render(file)
+	html_content, err := controller.HTMLService.EmbedPage(md_html)
 
 	c.Header("Content-Type", "text/html; charset=utf-8")
-	c.String(http.StatusOK, out.String())
+	c.String(http.StatusOK, html_content)
 }
