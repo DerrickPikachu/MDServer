@@ -2,6 +2,7 @@ package service
 
 import (
 	"bytes"
+	"pikachin/markdown/repository"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
@@ -12,10 +13,11 @@ type MarkdownServiceInterface interface {
 }
 
 type MarkdownService struct {
-	Md goldmark.Markdown
+	md         goldmark.Markdown
+	repository repository.Repository
 }
 
-func NewMarkdownService() *MarkdownService {
+func NewMarkdownService(repo repository.Repository) *MarkdownService {
 	md := goldmark.New(
 		goldmark.WithExtensions(
 			extension.GFM,
@@ -24,13 +26,14 @@ func NewMarkdownService() *MarkdownService {
 		),
 	)
 	return &MarkdownService{
-		Md: md,
+		md:         md,
+		repository: repo,
 	}
 }
 
 func (markdown *MarkdownService) Render(input []byte) (string, error) {
 	var buf bytes.Buffer
-	if err := markdown.Md.Convert(input, &buf); err != nil {
+	if err := markdown.md.Convert(input, &buf); err != nil {
 		return "", err
 	}
 	return buf.String(), nil
