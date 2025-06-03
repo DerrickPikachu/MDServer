@@ -4,12 +4,15 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"pikachin/markdown/dataform"
 
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type Repository interface {
+	Upload(*dataform.UploadMdForm) (primitive.ObjectID, error)
 }
 
 type MdRepository struct {
@@ -46,4 +49,9 @@ func NewMdRepository() *MdRepository {
 		client: client,
 		md:     client.Database(db).Collection("Markdown"),
 	}
+}
+
+func (repository *MdRepository) Upload(form *dataform.UploadMdForm) (primitive.ObjectID, error) {
+	insert_result, err := repository.md.InsertOne(context.TODO(), form)
+	return insert_result.InsertedID.(primitive.ObjectID), err
 }

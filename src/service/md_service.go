@@ -2,6 +2,9 @@ package service
 
 import (
 	"bytes"
+	"io"
+	"mime/multipart"
+	"pikachin/markdown/dataform"
 	"pikachin/markdown/repository"
 
 	"github.com/yuin/goldmark"
@@ -10,6 +13,7 @@ import (
 
 type MarkdownServiceInterface interface {
 	Render(input []byte) (string, error)
+	UploadMd(*multipart.FileHeader) error
 }
 
 type MarkdownService struct {
@@ -37,4 +41,25 @@ func (markdown *MarkdownService) Render(input []byte) (string, error) {
 		return "", err
 	}
 	return buf.String(), nil
+}
+
+func (markdown *MarkdownService) UploadMd(file_header *multipart.FileHeader) error {
+	file, err := file_header.Open()
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	content, err := io.ReadAll(file)
+	if err != nil {
+		return err
+	}
+
+	form := dataform.UploadMdForm{
+		Filename: file_header.Filename,
+		Content:  content,
+	}
+
+	_, err = markdown.repository.Upload(&form)
+	return err
 }

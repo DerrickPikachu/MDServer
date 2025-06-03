@@ -50,7 +50,11 @@ func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
 		c.String(http.StatusInternalServerError, "file not found")
 		return
 	}
-	log.Println(file.Filename)
+
+	if controller.MdService.UploadMd(file) != nil {
+		log.Println("upload new file failed")
+		c.String(http.StatusInternalServerError, "upload failed")
+	}
 
 	c.String(http.StatusOK, "")
 }
