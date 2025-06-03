@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"log"
 	"net/http"
 	"os"
 	"pikachin/markdown/service"
@@ -10,6 +11,7 @@ import (
 
 type MarkdownControllerInterface interface {
 	RenderMdToHTML(c *gin.Context)
+	ReceiveMdFile(c *gin.Context)
 }
 
 type MarkdownController struct {
@@ -39,4 +41,16 @@ func (controller *MarkdownController) RenderMdToHTML(c *gin.Context) {
 
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.String(http.StatusOK, html_content)
+}
+
+func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
+	file, err := c.FormFile("file")
+	if err != nil {
+		log.Println("file not found")
+		c.String(http.StatusInternalServerError, "file not found")
+		return
+	}
+	log.Println(file.Filename)
+
+	c.String(http.StatusOK, "")
 }
