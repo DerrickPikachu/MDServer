@@ -9,12 +9,14 @@ import (
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 type MarkdownServiceInterface interface {
 	Render(input []byte) (string, error)
 	UploadMd(*multipart.FileHeader) error
 	GetAllMd() ([]dataform.MdNameForm, error)
+	GetMdFromId(string) (*dataform.ReturnMdForm, error)
 }
 
 type MarkdownService struct {
@@ -67,4 +69,17 @@ func (markdown *MarkdownService) UploadMd(file_header *multipart.FileHeader) err
 
 func (markdown *MarkdownService) GetAllMd() ([]dataform.MdNameForm, error) {
 	return markdown.repository.ListAllMd()
+}
+
+func (markdown *MarkdownService) GetMdFromId(id string) (*dataform.ReturnMdForm, error) {
+	md_id, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		return nil, err
+	}
+
+	query := dataform.QueryMdForm{
+		Id: md_id,
+	}
+
+	return markdown.repository.FindMd(&query)
 }

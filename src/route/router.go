@@ -11,7 +11,7 @@ func NewRouter(
 ) *gin.Engine {
 	r := gin.Default()
 
-	r.GET("/test_md", md_controller.RenderMdToHTML)
+	r.GET("/test_md/:id", md_controller.RenderMdToHTML)
 	r.POST("/upload_md", md_controller.ReceiveMdFile)
 	r.GET("/list", md_controller.ListMd)
 

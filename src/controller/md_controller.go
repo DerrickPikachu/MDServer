@@ -3,7 +3,6 @@ package controller
 import (
 	"log"
 	"net/http"
-	"os"
 	"pikachin/markdown/service"
 
 	"github.com/gin-gonic/gin"
@@ -31,13 +30,19 @@ func NewMarkdownController(
 }
 
 func (controller *MarkdownController) RenderMdToHTML(c *gin.Context) {
-	file, err := os.ReadFile("Test.md")
+	// file, err := os.ReadFile("Test.md")
+	// if err != nil {
+	// 	c.String(http.StatusInternalServerError, "Error reading markdown file")
+	// 	return
+	// }
+	id := c.Param("id")
+	md_file, err := controller.MdService.GetMdFromId(id)
 	if err != nil {
-		c.String(http.StatusInternalServerError, "Error reading markdown file")
-		return
+		log.Printf("md for id %s not found. %s\n", id, err)
+		c.String(http.StatusNotFound, "file not found")
 	}
 
-	md_html, err := controller.MdService.Render(file)
+	md_html, err := controller.MdService.Render(md_file.Content)
 	html_content, err := controller.HTMLService.EmbedPage(md_html)
 
 	c.Header("Content-Type", "text/html; charset=utf-8")

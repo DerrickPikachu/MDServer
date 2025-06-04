@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"pikachin/markdown/dataform"
+	"pikachin/markdown/utils"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -15,6 +16,7 @@ import (
 type Repository interface {
 	Upload(*dataform.UploadMdForm) (primitive.ObjectID, error)
 	ListAllMd() ([]dataform.MdNameForm, error)
+	FindMd(*dataform.QueryMdForm) (*dataform.ReturnMdForm, error)
 }
 
 type MdRepository struct {
@@ -77,4 +79,11 @@ func (repository *MdRepository) ListAllMd() ([]dataform.MdNameForm, error) {
 	}
 
 	return results, nil
+}
+
+func (repository *MdRepository) FindMd(query *dataform.QueryMdForm) (*dataform.ReturnMdForm, error) {
+	filter := utils.ToBson(query)
+	var md_file dataform.ReturnMdForm
+	err := repository.md.FindOne(context.TODO(), filter).Decode(&md_file)
+	return &md_file, err
 }
