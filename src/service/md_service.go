@@ -14,6 +14,7 @@ import (
 type MarkdownServiceInterface interface {
 	Render(input []byte) (string, error)
 	UploadMd(*multipart.FileHeader) error
+	GetAllMd() ([]dataform.MdNameForm, error)
 }
 
 type MarkdownService struct {
@@ -62,4 +63,8 @@ func (markdown *MarkdownService) UploadMd(file_header *multipart.FileHeader) err
 
 	_, err = markdown.repository.Upload(&form)
 	return err
+}
+
+func (markdown *MarkdownService) GetAllMd() ([]dataform.MdNameForm, error) {
+	return markdown.repository.ListAllMd()
 }

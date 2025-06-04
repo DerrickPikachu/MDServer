@@ -12,6 +12,7 @@ import (
 type MarkdownControllerInterface interface {
 	RenderMdToHTML(c *gin.Context)
 	ReceiveMdFile(c *gin.Context)
+	ListMd(c *gin.Context)
 }
 
 type MarkdownController struct {
@@ -57,4 +58,16 @@ func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
 	}
 
 	c.String(http.StatusOK, "")
+}
+
+func (controller *MarkdownController) ListMd(c *gin.Context) {
+	md_list, err := controller.MdService.GetAllMd()
+	if err != nil {
+		log.Println("request whole md list fail")
+		c.String(http.StatusInternalServerError, "request whole md list fail")
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"mark_down": md_list,
+	})
 }

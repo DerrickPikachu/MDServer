@@ -6,6 +6,7 @@ import (
 	"os"
 	"pikachin/markdown/dataform"
 
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -13,6 +14,7 @@ import (
 
 type Repository interface {
 	Upload(*dataform.UploadMdForm) (primitive.ObjectID, error)
+	ListAllMd() ([]dataform.MdNameForm, error)
 }
 
 type MdRepository struct {
@@ -54,4 +56,25 @@ func NewMdRepository() *MdRepository {
 func (repository *MdRepository) Upload(form *dataform.UploadMdForm) (primitive.ObjectID, error) {
 	insert_result, err := repository.md.InsertOne(context.TODO(), form)
 	return insert_result.InsertedID.(primitive.ObjectID), err
+}
+
+func (repository *MdRepository) ListAllMd() ([]dataform.MdNameForm, error) {
+	pipeline := mongo.Pipeline{
+		{{"$project", bson.D{
+			{"_id", 1},
+			{"filename", 1},
+		}}},
+	}
+
+	cursor, err := repository.md.Aggregate(context.TODO(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var results []dataform.MdNameForm
+	if err = cursor.All(context.TODO(), &results); err != nil {
+		return nil, err
+	}
+
+	return results, nil
 }

@@ -13,6 +13,7 @@ func NewRouter(
 
 	r.GET("/test_md", md_controller.RenderMdToHTML)
 	r.POST("/upload_md", md_controller.ReceiveMdFile)
+	r.GET("/list", md_controller.ListMd)
 
 	return r
 }
