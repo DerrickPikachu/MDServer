@@ -12,6 +12,11 @@ type MdNameForm struct {
 	Filename string             `json:"filename" form:"filename" bson:"filename"`
 }
 
+type MdTitleHTMLForm struct {
+	Id       string
+	Filename string
+}
+
 type ReturnMdForm struct {
 	Id       primitive.ObjectID `json:"_id" form:"_id" bson:"_id"`
 	Filename string             `json:"filename" form:"filename" bson:"filename"`

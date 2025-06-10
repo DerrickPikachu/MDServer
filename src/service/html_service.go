@@ -8,7 +8,7 @@ import (
 
 type HTMLServiceInterface interface {
 	EmbedPage(string) (string, error)
-	EmbedList([]dataform.MdNameForm) (string, error)
+	EmbedList([]dataform.MdTitleHTMLForm) (string, error)
 }
 
 type HTMLService struct {
@@ -40,7 +40,7 @@ func (html *HTMLService) EmbedPage(md_content string) (string, error) {
 	return out.String(), nil
 }
 
-func (html *HTMLService) EmbedList(md_list []dataform.MdNameForm) (string, error) {
+func (html *HTMLService) EmbedList(md_list []dataform.MdTitleHTMLForm) (string, error) {
 	page, err := template.ParseFiles(html.ListPath)
 	if err != nil {
 		return "", err

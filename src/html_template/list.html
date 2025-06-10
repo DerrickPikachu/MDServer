@@ -57,8 +57,8 @@
   <div class="container">
     <h1>Your Markdown Note</h1>
     <ul>
-      {{range .}}
-        <li>{{.Filename}}</li>
+    {{range .}}
+      <li onclick="window.location.href='/md/{{.Id}}'">{{.Filename}}</li>
       {{end}}
       <!-- <li>Introduction to Markdown</li>
       <li>How to Use Code Blocks</li>
