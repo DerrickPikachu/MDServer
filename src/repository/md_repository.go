@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"fmt"
+	"log"
 	"os"
 	"pikachin/markdown/dataform"
 	"pikachin/markdown/utils"
@@ -16,6 +17,7 @@ import (
 type Repository interface {
 	Upload(*dataform.UploadMdForm) (primitive.ObjectID, error)
 	ListAllMd() ([]dataform.MdNameForm, error)
+	PaginateFindMd(int, int) ([]dataform.MdNameForm, error)
 	FindMd(*dataform.QueryMdForm) (*dataform.ReturnMdForm, error)
 }
 
@@ -62,6 +64,30 @@ func (repository *MdRepository) Upload(form *dataform.UploadMdForm) (primitive.O
 
 func (repository *MdRepository) ListAllMd() ([]dataform.MdNameForm, error) {
 	pipeline := mongo.Pipeline{
+		{{"$project", bson.D{
+			{"_id", 1},
+			{"filename", 1},
+		}}},
+	}
+
+	cursor, err := repository.md.Aggregate(context.TODO(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var results []dataform.MdNameForm
+	if err = cursor.All(context.TODO(), &results); err != nil {
+		return nil, err
+	}
+
+	return results, nil
+}
+
+func (repository *MdRepository) PaginateFindMd(page int, page_len int) ([]dataform.MdNameForm, error) {
+	log.Printf("%d %d\n", page, page_len)
+	pipeline := mongo.Pipeline{
+		{{"$skip", (page) * page_len}},
+		{{"$limit", page_len}},
 		{{"$project", bson.D{
 			{"_id", 1},
 			{"filename", 1},

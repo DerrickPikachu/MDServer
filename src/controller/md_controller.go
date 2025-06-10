@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"pikachin/markdown/service"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -66,7 +67,13 @@ func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
 }
 
 func (controller *MarkdownController) ListMd(c *gin.Context) {
-	md_list, err := controller.MdService.GetAllMd()
+	page, page_err := strconv.Atoi(c.Query("page"))
+	if page_err != nil {
+		page = 0 // default value
+	}
+
+	// md_list, err := controller.MdService.GetAllMd()
+	md_list, err := controller.MdService.GetPagedMd(page, 3)
 	if err != nil {
 		log.Println("request whole md list fail")
 		c.String(http.StatusInternalServerError, "request whole md list fail")
@@ -80,7 +87,4 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.String(http.StatusOK, html_content)
-	// c.JSON(http.StatusOK, gin.H{
-	// 	"mark_down": md_list,
-	// })
 }

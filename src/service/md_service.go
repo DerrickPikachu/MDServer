@@ -16,6 +16,7 @@ type MarkdownServiceInterface interface {
 	Render(input []byte) (string, error)
 	UploadMd(*multipart.FileHeader) error
 	GetAllMd() ([]dataform.MdTitleHTMLForm, error)
+	GetPagedMd(int, int) ([]dataform.MdTitleHTMLForm, error)
 	GetMdFromId(string) (*dataform.ReturnMdForm, error)
 }
 
@@ -69,6 +70,23 @@ func (markdown *MarkdownService) UploadMd(file_header *multipart.FileHeader) err
 
 func (markdown *MarkdownService) GetAllMd() ([]dataform.MdTitleHTMLForm, error) {
 	md_list, err := markdown.repository.ListAllMd()
+	if err != nil {
+		return nil, err
+	}
+
+	var html_md_list []dataform.MdTitleHTMLForm
+	for _, md := range md_list {
+		id := md.Id.Hex()
+		html_md_list = append(html_md_list, dataform.MdTitleHTMLForm{id, md.Filename})
+	}
+	return html_md_list, nil
+}
+
+func (markdown *MarkdownService) GetPagedMd(
+	page int,
+	page_len int,
+) ([]dataform.MdTitleHTMLForm, error) {
+	md_list, err := markdown.repository.PaginateFindMd(page, page_len)
 	if err != nil {
 		return nil, err
 	}
