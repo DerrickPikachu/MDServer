@@ -72,7 +72,15 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 		c.String(http.StatusInternalServerError, "request whole md list fail")
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"mark_down": md_list,
-	})
+	html_content, err := controller.HTMLService.EmbedList(md_list)
+	if err != nil {
+		log.Println("rendering html fail")
+		c.String(http.StatusInternalServerError, "rendering html fail")
+	}
+
+	c.Header("Content-Type", "text/html; charset=utf-8")
+	c.String(http.StatusOK, html_content)
+	// c.JSON(http.StatusOK, gin.H{
+	// 	"mark_down": md_list,
+	// })
 }
