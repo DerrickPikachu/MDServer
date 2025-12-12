@@ -19,6 +19,7 @@ type Repository interface {
 	ListAllMd() ([]dataform.MdNameForm, error)
 	PaginateFindMd(int, int) ([]dataform.MdNameForm, error)
 	FindMd(*dataform.QueryMdForm) (*dataform.ReturnMdForm, error)
+	SearchMd(string) ([]dataform.MdNameForm, error)
 }
 
 type MdRepository struct {
@@ -112,4 +113,27 @@ func (repository *MdRepository) FindMd(query *dataform.QueryMdForm) (*dataform.R
 	var md_file dataform.ReturnMdForm
 	err := repository.md.FindOne(context.TODO(), filter).Decode(&md_file)
 	return &md_file, err
+}
+
+func (repository *MdRepository) SearchMd(query_text string) ([]dataform.MdNameForm, error) {
+	log.Printf("%s", query_text)
+	pipeline := mongo.Pipeline{
+		{{"$match", bson.D{
+			{"filename", bson.D{
+				{"$regex", query_text},
+				{"$options", "i"},
+			}},
+		}}},
+	}
+	cursor, err := repository.md.Aggregate(context.TODO(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var results []dataform.MdNameForm
+	if err = cursor.All(context.TODO(), &results); err != nil {
+		return nil, err
+	}
+
+	return results, nil
 }

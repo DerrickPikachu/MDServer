@@ -18,6 +18,7 @@ type MarkdownServiceInterface interface {
 	GetAllMd() ([]dataform.MdTitleHTMLForm, error)
 	GetPagedMd(int, int) ([]dataform.MdTitleHTMLForm, error)
 	GetMdFromId(string) (*dataform.ReturnMdForm, error)
+	SearchMd(string) ([]dataform.MdTitleHTMLForm, error)
 }
 
 type MarkdownService struct {
@@ -74,12 +75,7 @@ func (markdown *MarkdownService) GetAllMd() ([]dataform.MdTitleHTMLForm, error) 
 		return nil, err
 	}
 
-	var html_md_list []dataform.MdTitleHTMLForm
-	for _, md := range md_list {
-		id := md.Id.Hex()
-		html_md_list = append(html_md_list, dataform.MdTitleHTMLForm{id, md.Filename})
-	}
-	return html_md_list, nil
+	return markdown.ToHTMLFormList(md_list), nil
 }
 
 func (markdown *MarkdownService) GetPagedMd(
@@ -91,12 +87,7 @@ func (markdown *MarkdownService) GetPagedMd(
 		return nil, err
 	}
 
-	var html_md_list []dataform.MdTitleHTMLForm
-	for _, md := range md_list {
-		id := md.Id.Hex()
-		html_md_list = append(html_md_list, dataform.MdTitleHTMLForm{id, md.Filename})
-	}
-	return html_md_list, nil
+	return markdown.ToHTMLFormList(md_list), nil
 }
 
 func (markdown *MarkdownService) GetMdFromId(id string) (*dataform.ReturnMdForm, error) {
@@ -110,4 +101,22 @@ func (markdown *MarkdownService) GetMdFromId(id string) (*dataform.ReturnMdForm,
 	}
 
 	return markdown.repository.FindMd(&query)
+}
+
+func (markdown *MarkdownService) SearchMd(query_text string) ([]dataform.MdTitleHTMLForm, error) {
+	md_list, err := markdown.repository.SearchMd(query_text)
+	if err != nil {
+		return nil, err
+	}
+
+	return markdown.ToHTMLFormList(md_list), nil
+}
+
+func (markdown *MarkdownService) ToHTMLFormList(md_list []dataform.MdNameForm) []dataform.MdTitleHTMLForm {
+	var html_md_list []dataform.MdTitleHTMLForm
+	for _, md := range md_list {
+		id := md.Id.Hex()
+		html_md_list = append(html_md_list, dataform.MdTitleHTMLForm{id, md.Filename})
+	}
+	return html_md_list
 }

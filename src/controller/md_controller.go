@@ -5,6 +5,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"pikachin/markdown/dataform"
 	"pikachin/markdown/service"
 	"strconv"
 
@@ -86,9 +87,15 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 	if page_err != nil {
 		page = 0 // default value
 	}
+	search := c.Query("search")
 
-	// md_list, err := controller.MdService.GetAllMd()
-	md_list, err := controller.MdService.GetPagedMd(page, 3)
+	var md_list []dataform.MdTitleHTMLForm
+	var err error
+	if search != "" {
+		md_list, err = controller.MdService.SearchMd(search)
+	} else {
+		md_list, err = controller.MdService.GetPagedMd(page, 5)
+	}
 	if err != nil {
 		log.Println("request whole md list fail")
 		c.String(http.StatusInternalServerError, "request whole md list fail")

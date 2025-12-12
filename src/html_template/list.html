@@ -32,6 +32,46 @@
       margin-bottom: 1.5em;
     }
 
+    .search {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search input[type="text"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background-color: #33334d;
+      color: #e0e0e0;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search input[type="text"]:focus {
+      box-shadow: 0 0 0 3px rgba(68, 68, 102, 0.12);
+    }
+
+    .search button {
+      background-color: #33334d;
+      color: #e0e0e0;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.08s ease;
+      font-size: 14px;
+    }
+
+    .search button:hover {
+      background-color: #444466;
+      transform: translateY(-1px);
+    }
+
     ul {
       list-style: none;
       padding: 0;
@@ -51,28 +91,117 @@
     li:hover {
       background-color: #444466;
     }
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .pagination button {
+      background-color: #33334d;
+      color: #e0e0e0;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.08s ease;
+      font-size: 14px;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      background-color: #444466;
+      transform: translateY(-1px);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #pageIndicator {
+      color: #cfcfe6;
+      font-size: 14px;
+      min-width: 64px;
+      text-align: center;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>Your Markdown Note</h1>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Search notes..." aria-label="Search notes" />
+      <button id="searchBtn">Search</button>
+    </div>
     <ul>
       {{range .}}
         <li onclick="window.location.href='/md/{{.Id}}'">{{.Filename}}</li>
       {{end}}
-      <!-- <li>Introduction to Markdown</li>
-      <li>How to Use Code Blocks</li>
-      <li>Styling Your Markdown</li>
-      <li>Markdown in Blogging</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li>
-      <li>Advanced Markdown Tips</li> -->
     </ul>
+    <div class="pagination">
+      <button id="prevBtn">Previous</button>
+      <span id="pageIndicator">Page 0</span>
+      <button id="nextBtn">Next</button>
+    </div>
   </div>
+  <script>
+    (function(){
+      const params = new URLSearchParams(window.location.search);
+      let page = parseInt(params.get('page') || '0', 10);
+      if (isNaN(page) || page < 0) page = 0;
+      const searchParam = params.get('search') || '';
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const pageIndicator = document.getElementById('pageIndicator');
+      const searchInput = document.getElementById('searchInput');
+      const searchBtn = document.getElementById('searchBtn');
+
+      // populate UI from URL
+      pageIndicator.textContent = 'Page ' + page;
+      prevBtn.disabled = page <= 0;
+      if (searchParam) searchInput.value = searchParam;
+
+      function buildListUrl(newPage) {
+        const qp = new URLSearchParams();
+        qp.set('page', String(newPage));
+        if (searchInput.value && searchInput.value.trim() !== '') {
+          qp.set('search', searchInput.value.trim());
+        } else if (searchParam) {
+          // if input was empty but original URL had search, preserve it
+          qp.set('search', searchParam);
+        }
+        return '/list?' + qp.toString();
+      }
+
+      prevBtn.addEventListener('click', function(){
+        if (page > 0) {
+          window.location.href = buildListUrl(page - 1);
+        }
+      });
+
+      nextBtn.addEventListener('click', function(){
+        window.location.href = buildListUrl(page + 1);
+      });
+
+      // Search bar handling (new search should NOT preserve current page)
+      function doSearch() {
+        const q = (searchInput.value || '').trim();
+        if (q === '') {
+          window.location.href = '/list';
+        } else {
+          window.location.href = '/list?search=' + encodeURIComponent(q);
+        }
+      }
+      searchBtn.addEventListener('click', doSearch);
+      searchInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') doSearch();
+      });
+    })();
+  </script>
 </body>
 </html>
