@@ -19,7 +19,7 @@ type Repository interface {
 	ListAllMd() ([]dataform.MdNameForm, error)
 	PaginateFindMd(int, int) ([]dataform.MdNameForm, error)
 	FindMd(*dataform.QueryMdForm) (*dataform.ReturnMdForm, error)
-	SearchMd(string) ([]dataform.MdNameForm, error)
+	SearchMd(string, int) ([]dataform.MdNameForm, error)
 }
 
 type MdRepository struct {
@@ -115,7 +115,7 @@ func (repository *MdRepository) FindMd(query *dataform.QueryMdForm) (*dataform.R
 	return &md_file, err
 }
 
-func (repository *MdRepository) SearchMd(query_text string) ([]dataform.MdNameForm, error) {
+func (repository *MdRepository) SearchMd(query_text string, page int) ([]dataform.MdNameForm, error) {
 	log.Printf("%s", query_text)
 	pipeline := mongo.Pipeline{
 		{{"$match", bson.D{
@@ -123,6 +123,12 @@ func (repository *MdRepository) SearchMd(query_text string) ([]dataform.MdNameFo
 				{"$regex", query_text},
 				{"$options", "i"},
 			}},
+		}}},
+		{{"$skip", (page) * utils.GetConfig().GetPageSize()}},
+		{{"$limit", utils.GetConfig().GetPageSize()}},
+		{{"$project", bson.D{
+			{"_id", 1},
+			{"filename", 1},
 		}}},
 	}
 	cursor, err := repository.md.Aggregate(context.TODO(), pipeline)

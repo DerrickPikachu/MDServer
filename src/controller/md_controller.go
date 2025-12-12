@@ -92,7 +92,7 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 	var md_list []dataform.MdTitleHTMLForm
 	var err error
 	if search != "" {
-		md_list, err = controller.MdService.SearchMd(search)
+		md_list, err = controller.MdService.SearchMd(search, page)
 	} else {
 		md_list, err = controller.MdService.GetPagedMd(page, 5)
 	}

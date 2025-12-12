@@ -18,7 +18,7 @@ type MarkdownServiceInterface interface {
 	GetAllMd() ([]dataform.MdTitleHTMLForm, error)
 	GetPagedMd(int, int) ([]dataform.MdTitleHTMLForm, error)
 	GetMdFromId(string) (*dataform.ReturnMdForm, error)
-	SearchMd(string) ([]dataform.MdTitleHTMLForm, error)
+	SearchMd(string, int) ([]dataform.MdTitleHTMLForm, error)
 }
 
 type MarkdownService struct {
@@ -103,8 +103,8 @@ func (markdown *MarkdownService) GetMdFromId(id string) (*dataform.ReturnMdForm,
 	return markdown.repository.FindMd(&query)
 }
 
-func (markdown *MarkdownService) SearchMd(query_text string) ([]dataform.MdTitleHTMLForm, error) {
-	md_list, err := markdown.repository.SearchMd(query_text)
+func (markdown *MarkdownService) SearchMd(query_text string, page int) ([]dataform.MdTitleHTMLForm, error) {
+	md_list, err := markdown.repository.SearchMd(query_text, page)
 	if err != nil {
 		return nil, err
 	}
