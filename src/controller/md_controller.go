@@ -1,6 +1,8 @@
 package controller
 
 import (
+	"bytes"
+	"io"
 	"log"
 	"net/http"
 	"pikachin/markdown/service"
@@ -51,9 +53,22 @@ func (controller *MarkdownController) RenderMdToHTML(c *gin.Context) {
 }
 
 func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
+	// Debug
+	bodyBytes, err := io.ReadAll(c.Request.Body)
+	if err != nil {
+		c.String(http.StatusInternalServerError, "%v", err)
+		return
+	}
+
+	log.Println("=== Raw Request Body ===")
+	log.Println(string(bodyBytes))
+
+	c.Request.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+	// Debug end
+
 	file, err := c.FormFile("file")
 	if err != nil {
-		log.Println("file not found")
+		log.Printf("file not found: %v\n", err)
 		c.String(http.StatusInternalServerError, "file not found")
 		return
 	}
@@ -63,7 +78,7 @@ func (controller *MarkdownController) ReceiveMdFile(c *gin.Context) {
 		c.String(http.StatusInternalServerError, "upload failed")
 	}
 
-	c.String(http.StatusOK, "")
+	c.String(http.StatusCreated, "")
 }
 
 func (controller *MarkdownController) ListMd(c *gin.Context) {
