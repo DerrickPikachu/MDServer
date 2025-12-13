@@ -18,7 +18,9 @@ type MarkdownServiceInterface interface {
 	GetAllMd() ([]dataform.MdTitleHTMLForm, error)
 	GetPagedMd(int, int) ([]dataform.MdTitleHTMLForm, error)
 	GetMdFromId(string) (*dataform.ReturnMdForm, error)
-	SearchMd(string, int) ([]dataform.MdTitleHTMLForm, error)
+	GetMdFromName(string) ([]dataform.ReturnMdForm, error)
+	SearchMdWithPage(string, int) ([]dataform.MdTitleHTMLForm, error)
+	SearchMd(string) ([]dataform.MdNameForm, error)
 }
 
 type MarkdownService struct {
@@ -100,16 +102,27 @@ func (markdown *MarkdownService) GetMdFromId(id string) (*dataform.ReturnMdForm,
 		Id: md_id,
 	}
 
+	md_files, err := markdown.repository.FindMd(&query)
+	return &md_files[0], err // Id are all identical, so there will only have one match
+}
+
+func (markdown *MarkdownService) GetMdFromName(name string) ([]dataform.ReturnMdForm, error) {
+	query := dataform.QueryMdForm{
+		Filename: name,
+	}
 	return markdown.repository.FindMd(&query)
 }
 
-func (markdown *MarkdownService) SearchMd(query_text string, page int) ([]dataform.MdTitleHTMLForm, error) {
-	md_list, err := markdown.repository.SearchMd(query_text, page)
+func (markdown *MarkdownService) SearchMdWithPage(query_text string, page int) ([]dataform.MdTitleHTMLForm, error) {
+	md_list, err := markdown.repository.SearchMdWithPage(query_text, page)
 	if err != nil {
 		return nil, err
 	}
-
 	return markdown.ToHTMLFormList(md_list), nil
+}
+
+func (markdown *MarkdownService) SearchMd(query_text string) ([]dataform.MdNameForm, error) {
+	return markdown.repository.SearchMd(query_text)
 }
 
 func (markdown *MarkdownService) ToHTMLFormList(md_list []dataform.MdNameForm) []dataform.MdTitleHTMLForm {

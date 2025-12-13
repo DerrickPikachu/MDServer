@@ -16,6 +16,9 @@ type MarkdownControllerInterface interface {
 	RenderMdToHTML(c *gin.Context)
 	ReceiveMdFile(c *gin.Context)
 	ListMd(c *gin.Context)
+	MCPRetrieveMdWithId(c *gin.Context)
+	MCPRetrieveMdWithName(c *gin.Context)
+	MCPSearchMd(c *gin.Context)
 }
 
 type MarkdownController struct {
@@ -34,16 +37,12 @@ func NewMarkdownController(
 }
 
 func (controller *MarkdownController) RenderMdToHTML(c *gin.Context) {
-	// file, err := os.ReadFile("Test.md")
-	// if err != nil {
-	// 	c.String(http.StatusInternalServerError, "Error reading markdown file")
-	// 	return
-	// }
 	id := c.Param("id")
 	md_file, err := controller.MdService.GetMdFromId(id)
 	if err != nil {
 		log.Printf("md for id %s not found. %s\n", id, err)
 		c.String(http.StatusNotFound, "file not found")
+		return
 	}
 
 	md_html, err := controller.MdService.Render(md_file.Content)
@@ -92,7 +91,7 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 	var md_list []dataform.MdTitleHTMLForm
 	var err error
 	if search != "" {
-		md_list, err = controller.MdService.SearchMd(search, page)
+		md_list, err = controller.MdService.SearchMdWithPage(search, page)
 	} else {
 		md_list, err = controller.MdService.GetPagedMd(page, 5)
 	}
@@ -109,4 +108,49 @@ func (controller *MarkdownController) ListMd(c *gin.Context) {
 
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.String(http.StatusOK, html_content)
+}
+
+func (controller *MarkdownController) MCPRetrieveMdWithId(c *gin.Context) {
+	id := c.Param("id")
+	md_file, err := controller.MdService.GetMdFromId(id)
+	if err != nil {
+		log.Printf("md for id %s not found. %s\n", id, err)
+		c.String(http.StatusNotFound, "file not found")
+		return
+	}
+
+	c.Header("Content-Type", "text; charset=utf-8")
+	c.JSON(http.StatusOK, md_file)
+}
+
+func (controller *MarkdownController) MCPRetrieveMdWithName(c *gin.Context) {
+	name := c.Param("name")
+
+	md_files, err := controller.MdService.GetMdFromName(name)
+	if err != nil {
+		log.Printf("md for name %s not found. %s\n", name, err)
+		c.String(http.StatusNotFound, "file not found")
+		return
+	}
+
+	c.Header("Content-Type", "text; charset=utf-8")
+	c.JSON(http.StatusOK, md_files)
+}
+
+func (controller *MarkdownController) MCPSearchMd(c *gin.Context) {
+	search := c.Query("search")
+	if search == "" {
+		log.Printf("the search field is empty, reject the request")
+		c.String(http.StatusNotFound, "search field is empty")
+	}
+
+	md_list, err := controller.MdService.SearchMd(search)
+	if err != nil {
+		log.Printf("Search fail, no matched")
+		c.String(http.StatusNotFound, "No md matched")
+		return
+	}
+
+	c.Header("Content-Type", "text; charset=utf-8")
+	c.JSON(http.StatusOK, md_list)
 }

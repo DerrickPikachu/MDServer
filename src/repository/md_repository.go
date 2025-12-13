@@ -18,8 +18,9 @@ type Repository interface {
 	Upload(*dataform.UploadMdForm) (primitive.ObjectID, error)
 	ListAllMd() ([]dataform.MdNameForm, error)
 	PaginateFindMd(int, int) ([]dataform.MdNameForm, error)
-	FindMd(*dataform.QueryMdForm) (*dataform.ReturnMdForm, error)
-	SearchMd(string, int) ([]dataform.MdNameForm, error)
+	FindMd(*dataform.QueryMdForm) ([]dataform.ReturnMdForm, error)
+	SearchMd(string) ([]dataform.MdNameForm, error)
+	SearchMdWithPage(string, int) ([]dataform.MdNameForm, error)
 }
 
 type MdRepository struct {
@@ -108,15 +109,48 @@ func (repository *MdRepository) PaginateFindMd(page int, page_len int) ([]datafo
 	return results, nil
 }
 
-func (repository *MdRepository) FindMd(query *dataform.QueryMdForm) (*dataform.ReturnMdForm, error) {
+func (repository *MdRepository) FindMd(query *dataform.QueryMdForm) ([]dataform.ReturnMdForm, error) {
 	filter := utils.ToBson(query)
-	var md_file dataform.ReturnMdForm
-	err := repository.md.FindOne(context.TODO(), filter).Decode(&md_file)
-	return &md_file, err
+	var md_files []dataform.ReturnMdForm
+	// err := repository.md.FindOne(context.TODO(), filter).Decode(&md_file)
+	cursor, err := repository.md.Find(context.TODO(), filter)
+	if err != nil {
+		return nil, err
+	}
+
+	if err = cursor.All(context.TODO(), &md_files); err != nil {
+		return nil, err
+	}
+	return md_files, err
 }
 
-func (repository *MdRepository) SearchMd(query_text string, page int) ([]dataform.MdNameForm, error) {
-	log.Printf("%s", query_text)
+func (repository *MdRepository) SearchMd(query_text string) ([]dataform.MdNameForm, error) {
+	pipeline := mongo.Pipeline{
+		{{"$match", bson.D{
+			{"filename", bson.D{
+				{"$regex", query_text},
+				{"$options", "i"},
+			}},
+		}}},
+		{{"$project", bson.D{
+			{"_id", 1},
+			{"filename", 1},
+		}}},
+	}
+	cursor, err := repository.md.Aggregate(context.TODO(), pipeline)
+	if err != nil {
+		return nil, err
+	}
+
+	var results []dataform.MdNameForm
+	if err = cursor.All(context.TODO(), &results); err != nil {
+		return nil, err
+	}
+
+	return results, nil
+}
+
+func (repository *MdRepository) SearchMdWithPage(query_text string, page int) ([]dataform.MdNameForm, error) {
 	pipeline := mongo.Pipeline{
 		{{"$match", bson.D{
 			{"filename", bson.D{
