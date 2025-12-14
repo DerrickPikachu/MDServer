@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"mime/multipart"
+	"net/url"
 	"pikachin/markdown/dataform"
 	"pikachin/markdown/repository"
 
@@ -58,12 +59,13 @@ func (markdown *MarkdownService) UploadMd(file_header *multipart.FileHeader) err
 	defer file.Close()
 
 	content, err := io.ReadAll(file)
+	filename, err := url.QueryUnescape(file_header.Filename)
 	if err != nil {
 		return err
 	}
 
 	form := dataform.UploadMdForm{
-		Filename: file_header.Filename,
+		Filename: filename,
 		Content:  content,
 	}
 

@@ -127,7 +127,7 @@ func (controller *MarkdownController) MCPRetrieveMdWithName(c *gin.Context) {
 	name := c.Param("name")
 
 	md_files, err := controller.MdService.GetMdFromName(name)
-	if err != nil {
+	if err != nil || len(md_files) == 0 {
 		log.Printf("md for name %s not found. %s\n", name, err)
 		c.String(http.StatusNotFound, "file not found")
 		return
